@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة أوزان حديد التسليح</title>
+
+<style>
+body{
+    font-family: Tahoma, Arial, sans-serif;
+    background:#f5f5f5;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,.1);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.input-group{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-bottom:15px;
+    flex-wrap:wrap;
+}
+
+input{
+    padding:10px;
+    font-size:16px;
+    width:220px;
+}
+
+button{
+    padding:10px 15px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:8px;
+    text-align:center;
+}
+
+th{
+    background:#e9ecef;
+}
+
+tr:nth-child(even){
+    background:#f8f9fa;
+}
+
+.actions{
+    text-align:center;
+    margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>حاسبة أوزان حديد التسليح</h2>
+
+    <div class="input-group">
+        <input type="number" id="length" step="any" min="0" placeholder="أدخل طول السيخ بالمتر" value="12">
+        <button onclick="calculate()">حساب</button>
+    </div>
+
+    <div class="actions">
+        <button onclick="downloadHTML()">💾 حفظ كملف HTML</button>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+function calculate() {
+
+    let length = parseFloat(document.getElementById("length").value);
+
+    if (isNaN(length) || length <= 0) {
+        document.getElementById("result").innerHTML =
+            "<p style='color:red;text-align:center'>يرجى إدخال طول صحيح.</p>";
+        return;
+    }
+
+    const diameters = [8,10,12,14,16,18,20,25,32];
+
+    let html = `
+    <table>
+        <tr>
+            <th>القطر (مم)</th>
+            <th>وزن السيخ المدخل (طن)</th>
+            <th>وزن سيخ 12م (كغ)</th>
+        </tr>
+    `;
+
+    diameters.forEach(d => {
+
+        const kgPerMeter = (d * d) / 162;
+
+        const enteredWeightTon = (kgPerMeter * length) / 1000;
+
+        const weight12m = kgPerMeter * 12;
+
+        html += `
+        <tr>
+            <td>${d}</td>
+            <td>${enteredWeightTon.toFixed(4)}</td>
+            <td>${weight12m.toFixed(2)}</td>
+        </tr>`;
+    });
+
+    html += "</table>";
+
+    document.getElementById("result").innerHTML = html;
+}
+
+
+// زر تحميل الملف HTML
+function downloadHTML() {
+
+    const content = `
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>حاسبة أوزان حديد التسليح</title>
+</head>
+<body>
+${document.documentElement.innerHTML}
+</body>
+</html>`;
+
+    const blob = new Blob([content], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "steel-calculator.html";
+    a.click();
+
+    URL.revokeObjectURL(url);
+}
+
+// تشغيل أولي
+calculate();
+
+</script>
+
+</body>
+</html>
